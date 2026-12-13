@@ -1,3 +1,16 @@
+## Global Rules
+- XLEN = 32. Registers x0..x31 (32-bit). All arithmetic wraps mod 2^32; no overflow traps.
+- x0 reads as 0. Writes to x0 are discarded; the instruction still performs all
+  other effects and can still fault.
+- pc is 32-bit and must be 4-byte aligned (no compressed extension, IALIGN = 32).
+- Memory: byte-addressed, little-endian, range <0x........ .. 0x........>.
+  LW/SW require 4-byte alignment.
+- Faults: LoadAddressMisaligned, StoreAddressMisaligned, InstructionTargetMisaligned,
+  LoadAccessFault, StoreAccessFault, Breakpoint, IllegalInstruction.
+- On any fault: no register/memory modification; pc unchanged; fault record
+  {cause, pc, trap_value} produced.
+- Branch/jump offsets are relative to the address of the branch/jump itself.
+
 ### ADD: Register - Register Addition
 - **Format:** R
 - **Encoding:** 0000000 | rs2 | rs1 | 000 | rd | 0110011
