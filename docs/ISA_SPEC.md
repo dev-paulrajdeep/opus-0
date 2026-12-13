@@ -103,3 +103,40 @@
     Raises a breakpoint; no register write.
 - **Faults:** Breakpoint
 - **Example:** `ebreak` = 0x00100073
+
+## Execution Order and Fault Precedence
+Each instruction passes through: FETCH -> DECODE -> EXECUTE -> COMMIT.
+A fault at DECODE or EXECUTE is pre-commit: no register write, no memory write,
+no pc update, no cycle/retire count. pc stays at the faulting instruction.
+Fault record = {cause, pc, trap_value}.
+
+## Invalid Encodings
+A word is valid iff it matches exactly one of the 9 patterns in full (opcode,
+funct3, funct7; for EBREAK the entire word 0x00100073). Otherwise:
+  cause = IllegalInstruction, trap_value = the 32-bit word.
+- word[1:0] != 11 is illegal (no compressed instructions).
+- Opcode with a wrong funct3 or funct7 is illegal (e.g. 0x02208133).
+- EBREAK with nonzero rd/rs1/funct3, or any other imm, is illegal (e.g. 0x001000F3).
+- ECALL (0x00000073) is illegal in this subset.
+- 0x00000000 and 0xFFFFFFFF are always illegal.
+"Illegal" means "not in this subset", not necessarily illegal in full RV32I.
+Writing x0 (rd = x0) is valid and is never an encoding fault.
+Decode faults take precedence over every execute-time fault.
+
+## Misaligned Taken Target (FaultCode::InstructionTargetMisaligned)
+IALIGN = 32, so pc is always 4-byte aligned. Applies to: taken BEQ, JAL, JALR.
+  target = pc + sext(off)               (BEQ taken, JAL)
+  target = (x[rs1] + sext(imm12)) & ~1  (JALR; mask applied BEFORE the check)
+If target[1] == 1 (equivalently target % 4 != 0): fault.
+Pre-commit: rd is NOT written (JAL/JALR link value discarded), pc unchanged,
+cycles not incremented. trap_value = target. Not-taken BEQ never faults.
+(The cycles rule is a simulator convention, not a hardware property.)
+
+## EBREAK Halt Convention vs. RV32I Trap Spec
+RV32I: EBREAK raises Breakpoint, sets mepc to its own address, transfers to mtvec,
+and does not retire. This subset has no CSRs or handler, so:
+  EBREAK halts the machine, status = HALTED_BREAKPOINT, cause = Breakpoint.
+  pc is NOT advanced (stays at the EBREAK's address). No register/memory write.
+  Not counted in cycles/retired (matches RV32I non-retirement).
+  Halt = normal termination; faults = abnormal termination.
+  Resuming requires an external pc += 4.
