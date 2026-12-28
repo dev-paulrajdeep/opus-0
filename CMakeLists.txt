@@ -13,4 +13,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(
     OPUS0
     src/main.cpp
+    include/opus0/bits.hpp
+    include/opus0/types.hpp
 )
