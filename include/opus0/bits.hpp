@@ -5,26 +5,26 @@
 namespace opus0
 {
     // Extracts bits from a value, given a high and low index.
-    constexpr u32 extract_bits(
-        u32 value,
-        u32 hi,
-        u32 lo
-    );
+    constexpr u32 extract_bits(u32 value, u32 hi, u32 lo);
+
+
+
     // Extracts a single bit from a value, given an index.
     constexpr u32 extract_bit(u32 value, u32 index);
+
+
     // Creates a mask of the given width, with all bits set to 1.
     constexpr u32 make_mask(u32 width)
     {
         assert(width <= 32);
         if (width == 32)
         {
-            return 0xFFFFFFFFu;
+            return ~u32{0};
         }
-        else
-        {
-            return (1u << width) - 1u;
-        }
+        return (u32{1} << width) - u32{1};
     }
+
+
     // Sign-extends a value of the given bit width to a 32-bit signed integer.
     constexpr i32 sign_extend(
         u32 value,
