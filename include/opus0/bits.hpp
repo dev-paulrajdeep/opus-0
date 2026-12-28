@@ -1,5 +1,5 @@
 #pragma once
-
+#include <cassert>
 #include "opus0/types.hpp"
 
 namespace opus0
@@ -11,14 +11,20 @@ namespace opus0
         u32 lo
     );
     // Extracts a single bit from a value, given an index.
-    constexpr u32 extract_bit(
-        u32 value,
-        u32 index
-    );
+    constexpr u32 extract_bit(u32 value, u32 index);
     // Creates a mask of the given width, with all bits set to 1.
-    constexpr u32 make_mask(
-        u32 width
-    );
+    constexpr u32 make_mask(u32 width)
+    {
+        assert(width <= 32);
+        if (width == 32)
+        {
+            return 0xFFFFFFFFu;
+        }
+        else
+        {
+            return (1u << width) - 1u;
+        }
+    }
     // Sign-extends a value of the given bit width to a 32-bit signed integer.
     constexpr i32 sign_extend(
         u32 value,
