@@ -15,5 +15,19 @@ add_executable(
     src/main.cpp
     include/opus0/bits.hpp
     include/opus0/types.hpp
+)
+add_executable(
+    bits_compile_check
     tests/bits_compile_check.cpp
+)
+
+target_include_directories(
+    OPUS0
+    PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+target_include_directories(
+    bits_compile_check
+    PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
