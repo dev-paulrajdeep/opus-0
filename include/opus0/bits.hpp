@@ -5,13 +5,19 @@
 namespace opus0
 {
     // Extracts bits from a value, given a high and low index.
-    constexpr u32 extract_bits(u32 value, u32 hi, u32 lo);
-
-
+    constexpr u32 extract_bits(u32 value, u32 hi, u32 lo)
+    {
+        assert(hi < 32);
+        assert(lo <= hi);
+        return (value >> lo) & make_mask(hi - lo + 1);
+    }
 
     // Extracts a single bit from a value, given an index.
-    constexpr u32 extract_bit(u32 value, u32 index);
-
+    constexpr u32 extract_bit(u32 value, u32 index)
+    {
+        assert(index < 32);
+        return (value >> index) & u32{1};
+    }
 
     // Creates a mask of the given width, with all bits set to 1.
     constexpr u32 make_mask(u32 width)

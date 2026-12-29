@@ -15,4 +15,5 @@ add_executable(
     src/main.cpp
     include/opus0/bits.hpp
     include/opus0/types.hpp
+    tests/bits_compile_check.cpp
 )
