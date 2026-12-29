@@ -21,6 +21,20 @@ static_assert(extract_bits(0x80000000u, 31, 31) == 1u);
 static_assert(extract_bits(0xFFFFFFFFu, 31, 0) == 0xFFFFFFFFu);
 static_assert(extract_bits(0x12345678u, 15, 8) == 0x56u);
 
+static_assert(sign_extend(0x000u, 12) == 0);
+static_assert(sign_extend(0x001u, 12) == 1);
+static_assert(sign_extend(0x7FFu, 12) == 2047);
+static_assert(sign_extend(0x800u, 12) == -2048);
+static_assert(sign_extend(0xFFEu, 12) == -2);
+static_assert(sign_extend(0xFFFu, 12) == -1);
+
+static_assert(sign_extend(0x1u, 1) == -1);
+static_assert(sign_extend(0xFFFFFFFFu, 32) == -1);
+
+// Upper bits must not contaminate the requested field.
+static_assert(sign_extend(0xFFFFF800u, 12) == -2048);
+static_assert(sign_extend(0xABC00FFEu, 12) == -2);
+
 int main()
 {
     return 0;
