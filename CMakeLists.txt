@@ -31,3 +31,4 @@ target_include_directories(
     PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
+find_package(GTest REQUIRED)
