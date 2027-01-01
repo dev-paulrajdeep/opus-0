@@ -1,5 +1,7 @@
 #pragma once
+
 #include <cassert>
+
 #include "opus0/types.hpp"
 
 namespace opus0
@@ -37,12 +39,12 @@ namespace opus0
         const u32 field = value & make_mask(bit_width);
         const u32 sign_bit = u32{1} << (bit_width - 1);
 
-    if (!(field & sign_bit))
-    {
-        return static_cast<i32>(field);
-    }
-    // u' = ~extended, simplified directly from field and sign_bit
-    const u32 u_prime = ~field & (sign_bit - 1);
-    return -static_cast<i32>(u_prime) - u32{1};
+        if (!(field & sign_bit))
+        {
+            return static_cast<i32>(field);
+        }
+        // u' = ~extended, simplified directly from field and sign_bit
+        const u32 u_prime = ~field & (sign_bit - 1);
+        return -static_cast<i32>(u_prime) - i32{1};
     }
 }
