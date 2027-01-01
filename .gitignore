@@ -1,1 +1,8 @@
-/build
+# CMake build directories
+/build/
+/build-release/
+
+# Compiled artifacts
+*.o
+*.a
+*.so
